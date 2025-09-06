@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>App Igreja</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #2F3B46; /* Azul petróleo do logo */
+      color: white;
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      background: rgba(0,0,0,0.3);
+      position: relative;
+    }
+    h1 { margin: 0; font-size: 1.2rem; }
+    .menu-btn {
+      font-size: 2rem;
+      cursor: pointer;
+    }
+    /* ===== Menu suspenso ===== */
+    .dropdown {
+      display: none;
+      position: absolute;
+      right: 10px;
+      top: 60px;
+      background: white;
+      color: #333;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+      z-index: 1000;
+      min-width: 200px;
+    }
+    .dropdown.active { display: block; }
+    .dropdown a {
+      display: block;
+      padding: 12px;
+      color: #2F3B46; /* tom principal */
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .dropdown a:hover {
+      background: #E5E5E5;
+    }
+    /* ===== Carrossel ===== */
+    .carousel { margin: 20px auto; max-width: 500px; overflow: hidden; border-radius: 10px; }
+    .carousel img { width: 100%; display: none; }
+    .carousel img.active { display: block; }
+    /* ===== Grid de cards ===== */
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; max-width: 500px; margin: auto; }
+    .card {
+      background: white;
+      color: #2F3B46;
+      border-radius: 15px;
+      padding: 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      transition: transform 0.2s;
+      font-weight: bold;
+    }
+    .card:hover { transform: scale(1.05); }
+    .icon { font-size: 2rem; margin-bottom: 10px; }
+    /* ===== Telas ===== */
+    .page { display: none; padding: 20px; }
+    .page.active { display: block; }
+    .btn {
+      background: #2F3B46;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .btn:hover {
+      background: #1e272e;
+    }
+    .feed-post {
+      background: white;
+      color: #2F3B46;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Igreja Presbiteriana Anália</h1>
+    <div class="menu-btn" onclick="toggleMenu()">☰</div>
+    <div class="dropdown" id="dropdown">
+      <a onclick="showPage('home')">🏠 Home</a>
+      <a onclick="showPage('cadastro')">📝 Cadastro Membro</a>
+      <a onclick="showPage('membro')">👤 Área do Membro</a>
+      <a onclick="showPage('pastor')">📅 Agenda do Pastor</a>
+      <a onclick="showPage('eventos')">🎉 Cadastro de Eventos</a>
+      <a onclick="showPage('ebd')">✅ Check-in EBD</a>
+      <a onclick="showPage('oracao')">🙏 Pedidos de Oração</a>
+      <a onclick="showPage('feed')">💬 Feed</a>
+    </div>
+  </header>
+
+  <!-- Home -->
+  <div class="page active" id="home">
+    <div class="carousel">
+      <img src="https://picsum.photos/id/1018/800/400" class="active">
+      <img src="https://picsum.photos/id/1025/800/400">
+      <img src="https://picsum.photos/id/1035/800/400">
+    </div>
+    <div class="grid">
+      <div class="card" onclick="showPage('oracao')"><div class="icon">🙏</div>Pedidos de Oração</div>
+      <div class="card" onclick="showPage('feed')"><div class="icon">💬</div>Feed</div>
+      <div class="card" onclick="showPage('pastor')"><div class="icon">📅</div>Agenda do Pastor</div>
+      <div class="card" onclick="showPage('eventos')"><div class="icon">🎉</div>Eventos</div>
+    </div>
+  </div>
+
+  <!-- Cadastro Membro -->
+  <div class="page" id="cadastro">
+    <h2>Cadastro de Membro</h2>
+    <input placeholder="Nome" /><br><br>
+    <input placeholder="Email" /><br><br>
+    <button class="btn">Cadastrar</button>
+  </div>
+
+  <!-- Área do Membro -->
+  <div class="page" id="membro">
+    <h2>Área do Membro</h2>
+    <p>Aqui o membro veria seus dados, eventos inscritos, pedidos de oração enviados etc.</p>
+  </div>
+
+  <!-- Agenda do Pastor -->
+  <div class="page" id="pastor">
+    <h2>Agenda do Pastor</h2>
+    <p>Simulação de datas disponíveis para atendimento:</p>
+    <button class="btn">Agendar Conversa (dia 10)</button>
+    <button class="btn">Agendar Conversa (dia 12)</button>
+  </div>
+
+  <!-- Cadastro de Eventos -->
+  <div class="page" id="eventos">
+    <h2>Cadastro de Eventos</h2>
+    <input placeholder="Nome do Evento" /><br><br>
+    <input placeholder="Data" /><br><br>
+    <button class="btn">Cadastrar Evento</button>
+  </div>
+
+  <!-- Check-in EBD -->
+  <div class="page" id="ebd">
+    <h2>Lista de Presença EBD</h2>
+    <p>(Protótipo) Marcar presença de membros:</p>
+    <input type="checkbox"> João<br>
+    <input type="checkbox"> Maria<br>
+    <input type="checkbox"> José<br>
+  </div>
+
+  <!-- Pedidos de Oração -->
+  <div class="page" id="oracao">
+    <h2>Pedidos de Oração</h2>
+    <textarea rows="4" cols="30" placeholder="Digite seu pedido"></textarea><br><br>
+    <button class="btn">Enviar Pedido</button>
+  </div>
+
+  <!-- Feed -->
+  <div class="page" id="feed">
+    <h2>Feed</h2>
+    <div class="feed-post">🙏 Teste de post <button class="btn" style="padding:5px 10px; font-size:0.9rem;" onclick="alert('curtido')">👍 Curtir</button></div>
+    <div class="feed-post">💬 Outro post <button class="btn" style="padding:5px 10px; font-size:0.9rem;" onclick="alert('curtido')">👍 Curtir</button></div>
+  </div>
+
+  <script>
+    function toggleMenu() {
+      document.getElementById('dropdown').classList.toggle('active');
+    }
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.getElementById('dropdown').classList.remove('active'); // fecha menu após clique
+    }
+    // Carrossel automático
+    let index = 0;
+    const imgs = document.querySelectorAll(".carousel img");
+    setInterval(() => {
+      imgs[index].classList.remove("active");
+      index = (index + 1) % imgs.length;
+      imgs[index].classList.add("active");
+    }, 3000);
+  </script>
+</body>
+</html>

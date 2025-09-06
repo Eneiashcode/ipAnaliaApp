@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IP Anália</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2F3B46">
+  <link rel="icon" href="assets/logo.png">
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js");
+    }
+  </script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #2F3B46;
+      color: white;
+      min-height: 100vh;
+      text-align: center;
+    }
+    header {
+      padding: 15px;
+      background: rgba(0,0,0,0.3);
+    }
+    header img {
+      max-height: 60px;
+    }
+    h1 { margin: 10px 0; font-size: 1.4rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      max-width: 500px;
+      margin: 20px auto;
+    }
+    .card {
+      background: white;
+      color: #2F3B46;
+      border-radius: 15px;
+      padding: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .card:hover { transform: scale(1.05); }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="assets/logo.png" alt="Logo IP Anália">
+    <h1>Igreja Presbiteriana Anália</h1>
+  </header>
+
+  <h2>Bem-vindo ao nosso App 🙌</h2>
+
+  <div class="grid">
+    <div class="card">🙏 Pedidos de Oração</div>
+    <div class="card">📅 Agenda do Pastor</div>
+    <div class="card">🎉 Eventos</div>
+    <div class="card">💬 Feed</div>
+  </div>
+</body>
+</html>
