@@ -10,61 +10,77 @@
   <meta name="theme-color" content="#2F3B46">
   <link rel="icon" href="assets/logo.png">
 
-  <script>
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("service-worker.js");
-    }
-  </script>
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/style.css">
 
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #2F3B46;
-      color: white;
-      min-height: 100vh;
-      text-align: center;
-    }
-    header {
-      padding: 15px;
-      background: rgba(0,0,0,0.3);
-    }
-    header img {
-      max-height: 60px;
-    }
-    h1 { margin: 10px 0; font-size: 1.4rem; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 15px;
-      max-width: 500px;
-      margin: 20px auto;
-    }
-    .card {
-      background: white;
-      color: #2F3B46;
-      border-radius: 15px;
-      padding: 20px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: transform 0.2s;
-    }
-    .card:hover { transform: scale(1.05); }
-  </style>
+  <!-- Firebase SDKs -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getStorage, ref, listAll, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+    // 🔑 Sua configuração do Firebase (cole aqui os dados do console Firebase)
+    const firebaseConfig = {
+      apiKey: "AIzaSyBNajrHWEoY3psFDhqPPwppwI5CUOvFbLI",
+      authDomain: "ipanaliaapp.firebaseapp.com",
+      projectId: "ipanaliaapp",
+      storageBucket: "ipanaliaapp.firebasestorage.app",
+      messagingSenderId: "612921969696",
+      appId: "1:612921969696:web:93d2e165fced6d1b728045"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    window._firebase = { auth, db, storage, ref, listAll, getDownloadURL };
+  </script>
 </head>
-<body>
+<body class="home-page">
   <header>
     <img src="assets/logo.png" alt="Logo IP Anália">
-    <h1>Igreja Presbiteriana Anália</h1>
+    <div class="menu-btn" onclick="toggleMenu()">☰</div>
+    <nav class="dropdown" id="dropdown">
+      <a href="index.html">🏠 Home</a>
+      <a href="pages/oracao.html">🙏 Pedidos de Oração</a>
+      <a href="pages/ebd.html">✅ Check-in EBD</a>
+      <a href="pages/pg.html">📖 Pequenos Grupos</a>
+      <hr>
+      <a href="#" id="logoutBtn">🚪 Sair</a>
+    </nav>
   </header>
 
-  <h2>Bem-vindo ao nosso App 🙌</h2>
+  <!-- Saudação personalizada -->
+  <p id="bemvindo" style="margin: 10px; font-weight: bold;"></p>
 
-  <div class="grid">
-    <div class="card">🙏 Pedidos de Oração</div>
-    <div class="card">📅 Agenda do Pastor</div>
-    <div class="card">🎉 Eventos</div>
-    <div class="card">💬 Feed</div>
-  </div>
+  <main>
+    <!-- Carrossel -->
+    <div class="carousel"></div>
+
+    <!-- Grid de botões -->
+    <div class="grid">
+      <a href="pages/agenda.html" class="card">📅 Agenda do Pastor</a>
+      <a href="pages/eventos.html" class="card">🎉 Eventos</a>
+      <a href="pages/feed.html" class="card">💬 Feed</a>
+      <a href="pages/contribua.html" class="card">💝 Contribua</a>
+    </div>
+  </main>
+
+    <!-- Rodapé -->
+  <footer>
+    <p>📍 Rua Acuruí, 327</p>
+    <p>
+      <img src="assets/instagram.png" alt="Instagram" style="width:18px; vertical-align:middle; margin-right:5px;">
+      <a href="https://instagram.com/ipanalia" target="_blank" style="color:#fff; text-decoration:none;">
+        @ipanalia
+      </a>
+    </p>
+  </footer>
+
+  <!-- Scripts principais -->
+  <script type="module" src="./js/main.js"></script>
+  <script type="module" src="./js/home.js"></script>
 </body>
 </html>

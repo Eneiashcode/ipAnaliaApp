@@ -1,9 +1,61 @@
-# Ambiente Python
+# ======================
+# AMBIENTE PYTHON
+# ======================
 .venv/
 __pycache__/
 *.pyc
 *.pyo
 
-# Sistema
+# ======================
+# AMBIENTE NODE / NPM
+# ======================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ======================
+# SISTEMA (Windows / Mac)
+# ======================
 .DS_Store
 Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ======================
+# BUILD / DEPLOY
+# ======================
+dist/
+build/
+.cache/
+.tmp/
+out/
+coverage/
+
+# ======================
+# ARQUIVOS DE IDE
+# ======================
+.vscode/
+.idea/
+*.iml
+
+# ======================
+# LOGS
+# ======================
+*.log
+
+# ======================
+# AMBIENTE / SEGREDOS
+# ======================
+.env
+.env.local
+.env.*.local
+
+# ======================
+# ARQUIVOS TEMPORÁRIOS
+# ======================
+*.swp
+*.swo
+*.bak
+*.tmp

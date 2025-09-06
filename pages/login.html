@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - IP Anália</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module" src="../js/login.js" defer></script>
+</head>
+<body class="login-page">
+  <div class="login-box">
+    <!-- Logo da Igreja -->
+    <img src="../assets/logo.png" alt="Logo IP Anália">
+
+    <!-- Título -->
+    <h2 id="titulo">Bem-vindo</h2>
+    <p style="margin-bottom: 20px; color:#666; font-size:14px;">
+      Faça login para acessar o aplicativo
+    </p>
+
+    <!-- Formulário -->
+    <form id="loginForm">
+      <input type="text" id="nome" placeholder="Nome Completo" style="display:none;">
+      <input type="email" id="email" placeholder="Seu Email" required>
+      <input type="password" id="senha" placeholder="Sua Senha" required>
+      <input type="text" id="celular" placeholder="Celular (opcional)" style="display:none;">
+
+      <button type="submit" id="btnSubmit">Entrar</button>
+    </form>
+
+    <!-- Mensagem de erro -->
+    <p id="erro"></p>
+
+    <!-- Alternar Login/Cadastro -->
+    <p style="margin-top: 15px;">
+      <a href="#" id="toggleCadastro">Não tem conta? Cadastre-se</a>
+    </p>
+  </div>
+</body>
+</html>
