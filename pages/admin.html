@@ -2,13 +2,198 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Admin - IP Anália</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Agenda e Eventos</title>
   <link rel="stylesheet" href="../css/style.css">
-  <script type="module" src="../js/admin.js" defer></script>
 </head>
 <body>
-  <h1>Painel Administrativo</h1>
-  <p id="bemvindo"></p>
-  <button id="logout">Sair</button>
+  <header>
+    <h1>Painel Admin - Agenda e Eventos</h1>
+    <button id="btn-logout" style="display:none;">Sair</button>
+  </header>
+
+  <!-- Painel (só aparece pro pastor) -->
+  <div id="painel" style="display:none;">
+    <!-- Agenda -->
+    <section>
+      <h2>Novo Horário</h2>
+      <form id="form-horario">
+        <input type="datetime-local" id="novo-horario" required>
+        <button type="submit">Adicionar horário</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Agendamentos</h2>
+      <ul id="lista-agendamentos"></ul>
+    </section>
+
+    <!-- Eventos -->
+    <section>
+      <h2>Novo Evento</h2>
+      <form id="form-evento">
+        <input type="text" id="evento-titulo" placeholder="Título do evento" required>
+        <input type="datetime-local" id="evento-data" required>
+        <textarea id="evento-descricao" placeholder="Descrição" required></textarea>
+        <button type="submit">Adicionar evento</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Eventos cadastrados</h2>
+      <ul id="lista-eventos"></ul>
+    </section>
+  </div>
+
+  <!-- Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // 🔹 Configuração Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyBNajrHWEoY3psFDhqPPwppwI5CUOvFbLI",
+      authDomain: "ipanaliaapp.firebaseapp.com",
+      projectId: "ipanaliaapp",
+      storageBucket: "ipanaliaapp.firebasestorage.app",
+      messagingSenderId: "612921969696",
+      appId: "1:612921969696:web:93d2e165fced6d1b728045"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const painel = document.getElementById("painel");
+    const btnLogout = document.getElementById("btn-logout");
+    const listaAgendamentos = document.getElementById("lista-agendamentos");
+    const listaEventos = document.getElementById("lista-eventos");
+
+    function formatarDataHora(isoString) {
+      const data = new Date(isoString);
+      return data.toLocaleString("pt-BR", {
+        day: "2-digit", month: "2-digit", year: "numeric",
+        hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    /* =========================
+       LOGIN / LOGOUT
+    ==========================*/
+    onAuthStateChanged(auth, (user) => {
+      if (user && user.email === "pastor@ipanalia.com.br") {
+        painel.style.display = "block";
+        btnLogout.style.display = "inline-block";
+        carregarAgendamentos();
+        carregarEventos();
+      } else {
+        alert("Acesso restrito. Faça login como pastor.");
+        window.location.href = "../index.html";
+      }
+    });
+
+    btnLogout.addEventListener("click", () => signOut(auth));
+
+    /* =========================
+       AGENDA
+    ==========================*/
+    document.getElementById("form-horario").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const dataHora = document.getElementById("novo-horario").value;
+      await addDoc(collection(db, "agenda_pastor"), {
+        data_hora: dataHora,
+        status: "livre",
+        criado_em: new Date().toISOString()
+      });
+      carregarAgendamentos();
+    });
+
+    async function carregarAgendamentos() {
+      listaAgendamentos.innerHTML = "";
+      const querySnapshot = await getDocs(collection(db, "agenda_pastor"));
+      querySnapshot.forEach((docSnap) => {
+        const dados = docSnap.data();
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <strong>${formatarDataHora(dados.data_hora)}</strong> - ${dados.status.toUpperCase()}
+          ${dados.nome_membro ? ` | ${dados.nome_membro} (${dados.telefone}) - ${dados.assunto}` : ""}
+          <button onclick="editarHorario('${docSnap.id}', '${dados.data_hora}')">✏️ Editar</button>
+          <button onclick="removerHorario('${docSnap.id}')">🗑️ Excluir</button>
+        `;
+        listaAgendamentos.appendChild(li);
+      });
+    }
+
+    window.editarHorario = async function(id, atual) {
+      const novoHorario = prompt("Novo horário (AAAA-MM-DDTHH:MM):", atual);
+      if (novoHorario) {
+        await updateDoc(doc(db, "agenda_pastor", id), { data_hora: novoHorario });
+        carregarAgendamentos();
+      }
+    };
+
+    window.removerHorario = async function(id) {
+      if (confirm("Excluir este horário?")) {
+        await deleteDoc(doc(db, "agenda_pastor", id));
+        carregarAgendamentos();
+      }
+    };
+
+    /* =========================
+       EVENTOS
+    ==========================*/
+    document.getElementById("form-evento").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const titulo = document.getElementById("evento-titulo").value;
+      const data = document.getElementById("evento-data").value;
+      const descricao = document.getElementById("evento-descricao").value;
+
+      await addDoc(collection(db, "eventos_igreja"), {
+        titulo, data, descricao,
+        criado_em: new Date().toISOString()
+      });
+      carregarEventos();
+      e.target.reset();
+    });
+
+    async function carregarEventos() {
+      listaEventos.innerHTML = "";
+      const querySnapshot = await getDocs(collection(db, "eventos_igreja"));
+      querySnapshot.forEach((docSnap) => {
+        const dados = docSnap.data();
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <strong>${dados.titulo}</strong> - ${formatarDataHora(dados.data)}<br>
+          ${dados.descricao}
+          <button onclick="editarEvento('${docSnap.id}', '${dados.titulo}', '${dados.data}', '${dados.descricao}')">✏️ Editar</button>
+          <button onclick="removerEvento('${docSnap.id}')">🗑️ Excluir</button>
+        `;
+        listaEventos.appendChild(li);
+      });
+    }
+
+    window.editarEvento = async function(id, titulo, data, descricao) {
+      const novoTitulo = prompt("Novo título:", titulo);
+      const novaData = prompt("Nova data (AAAA-MM-DDTHH:MM):", data);
+      const novaDescricao = prompt("Nova descrição:", descricao);
+
+      if (novoTitulo && novaData && novaDescricao) {
+        await updateDoc(doc(db, "eventos_igreja", id), {
+          titulo: novoTitulo,
+          data: novaData,
+          descricao: novaDescricao
+        });
+        carregarEventos();
+      }
+    };
+
+    window.removerEvento = async function(id) {
+      if (confirm("Excluir este evento?")) {
+        await deleteDoc(doc(db, "eventos_igreja", id));
+        carregarEventos();
+      }
+    };
+  </script>
 </body>
 </html>

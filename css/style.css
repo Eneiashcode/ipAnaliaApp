@@ -3,6 +3,8 @@ body {
   margin: 0;
   font-family: 'Poppins', Arial, sans-serif;
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 /* ====== HEADER ====== */
@@ -54,29 +56,42 @@ header img {
   background: #2F3B46;
   color: white;
   text-align: center;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
+/* Grid de botões da Home */
 .grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  max-width: 360px;
+  gap: 10px;
+  max-width: 340px;        /* menor largura da grid */
   margin: 20px auto;
 }
+
+/* Botões (cards) */
 .card {
   background: white;
   color: #2F3B46;
-  border-radius: 8px;
-  padding: 10px;
-  font-size: 0.9rem;
-  font-weight: 500;
+  border-radius: 10px;
+  padding: 10px 5px;        /* menos espaço interno */
+  font-size: 0.8rem;       /* fonte menor */
+  font-weight: 600;
+  text-align: center;
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;
   text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 65px;         /* altura bem reduzida */
 }
+
 .card:hover {
-  transform: scale(1.03);
-  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.15);
 }
 
 /* ====== CAROUSEL ====== */
@@ -93,6 +108,17 @@ header img {
 }
 .carousel img.active {
   display: block;
+}
+
+/* ====== FOOTER ====== */
+footer {
+  margin-top: auto;
+  background: #1f2a33;
+  color: #fff;
+  text-align: center;
+  padding: 15px;
+  font-size: 14px;
+  border-top: 1px solid rgba(255,255,255,0.1);
 }
 
 /* ====== LOGIN PAGE (LIGHT THEME) ====== */
@@ -186,4 +212,138 @@ header img {
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+.agenda h2 {
+  font-size: 1.2rem;
+  margin-bottom: 10px;
+}
+
+.agenda ul {
+  list-style: none;
+  padding: 0;
+}
+
+.agenda li {
+  margin: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f3f3f3;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.agenda button {
+  background: #007b5f; /* Verde Sicoob */
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.agenda button:hover {
+  background: #005f47;
+}
+
+.agenda form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.agenda input,
+.agenda textarea {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.agenda textarea {
+  resize: none;
+  min-height: 60px;
+}
+
+/* ====== AGENDA CARD ====== */
+.agenda section {
+  margin: 15px 0;
+  padding: 15px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.agenda h2 {
+  margin-bottom: 10px;
+  font-size: 1.2rem;
+}
+
+.agenda ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.agenda li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f3f3f3;
+  margin: 8px 0;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.agenda form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.agenda input,
+.agenda textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+.agenda textarea {
+  resize: none;
+  min-height: 70px;
+}
+
+.agenda button {
+  width: 100%;
+  background: #007b5f;
+  color: white;
+  border: none;
+  padding: 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+.agenda button:hover {
+  background: #005f47;
+}
+
+.evento-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 15px;
+  margin: 10px 0;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.evento-card h3 {
+  margin: 0 0 8px;
+  color: #007b5f;
+}
+
+.evento-card p {
+  margin: 5px 0;
 }

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eventos da Igreja</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+
+  <style>
+    /* Melhorando a responsividade do formulário */
+    #painel-admin form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    #painel-admin input,
+    #painel-admin textarea,
+    #painel-admin button {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+
+    #painel-admin button {
+      background: #007b5f;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    #painel-admin button:hover {
+      background: #005f47;
+    }
+
+    .evento-card {
+      background: #f9f9f9;
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .evento-card h3 {
+      margin: 0 0 5px;
+      color: #007b5f;
+    }
+
+    .evento-card button {
+      margin-right: 6px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .evento-card button:first-of-type {
+      background: #ffc107;
+      color: #000;
+    }
+
+    .evento-card button:last-of-type {
+      background: #dc3545;
+      color: #fff;
+    }
+  </style>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    // 🔹 Configuração Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyBNajrHWEoY3psFDhqPPwppwI5CUOvFbLI",
+      authDomain: "ipanaliaapp.firebaseapp.com",
+      projectId: "ipanaliaapp",
+      storageBucket: "ipanaliaapp.firebasestorage.app",
+      messagingSenderId: "612921969696",
+      appId: "1:612921969696:web:93d2e165fced6d1b728045"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const listaEventos = document.getElementById("lista-eventos");
+    const painelAdmin = document.getElementById("painel-admin");
+
+    let isAdmin = false;
+
+    function formatarDataHora(isoString) {
+      const data = new Date(isoString);
+      return data.toLocaleString("pt-BR", {
+        day: "2-digit", month: "2-digit", year: "numeric",
+        hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    // 🔹 Carregar eventos
+    async function carregarEventos() {
+      listaEventos.innerHTML = "<li>Carregando...</li>";
+      const querySnapshot = await getDocs(collection(db, "eventos_igreja"));
+      listaEventos.innerHTML = "";
+
+      if (querySnapshot.empty) {
+        listaEventos.innerHTML = "<li>Nenhum evento cadastrado.</li>";
+        return;
+      }
+
+      querySnapshot.forEach((docSnap) => {
+        const dados = docSnap.data();
+        let botoes = "";
+
+        // 🔹 Botões só aparecem se for admin
+        if (isAdmin) {
+          botoes = `
+            <button onclick="editarEvento('${docSnap.id}', '${dados.titulo}', '${dados.data}', '${dados.descricao}')">✏️ Editar</button>
+            <button onclick="removerEvento('${docSnap.id}')">🗑️ Excluir</button>
+          `;
+        }
+
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <div class="evento-card">
+            <h3>${dados.titulo}</h3>
+            <p><strong>Data:</strong> ${formatarDataHora(dados.data)}</p>
+            <p>${dados.descricao}</p>
+            ${botoes}
+          </div>
+        `;
+        listaEventos.appendChild(li);
+      });
+    }
+
+    // 🔹 Cadastrar evento
+    document.getElementById("form-evento").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const titulo = document.getElementById("evento-titulo").value;
+      const data = document.getElementById("evento-data").value;
+      const descricao = document.getElementById("evento-descricao").value;
+
+      await addDoc(collection(db, "eventos_igreja"), {
+        titulo, data, descricao,
+        criado_em: new Date().toISOString()
+      });
+
+      alert("Evento adicionado!");
+      e.target.reset();
+      carregarEventos();
+    });
+
+    // 🔹 Editar evento
+    window.editarEvento = async function(id, titulo, data, descricao) {
+      const novoTitulo = prompt("Novo título:", titulo);
+      const novaData = prompt("Nova data (AAAA-MM-DDTHH:MM):", data);
+      const novaDescricao = prompt("Nova descrição:", descricao);
+
+      if (novoTitulo && novaData && novaDescricao) {
+        const ref = doc(db, "eventos_igreja", id);
+        await updateDoc(ref, {
+          titulo: novoTitulo,
+          data: novaData,
+          descricao: novaDescricao
+        });
+        alert("Evento atualizado!");
+        carregarEventos();
+      }
+    };
+
+    // 🔹 Remover evento
+    window.removerEvento = async function(id) {
+      if (confirm("Deseja realmente excluir este evento?")) {
+        await deleteDoc(doc(db, "eventos_igreja", id));
+        alert("Evento excluído!");
+        carregarEventos();
+      }
+    };
+
+    // 🔹 Mostrar painel admin só para o pastor
+    onAuthStateChanged(auth, (user) => {
+      if (user && user.email === "pastor@ipanalia.com.br") {
+        painelAdmin.style.display = "block";
+        isAdmin = true;
+      } else {
+        painelAdmin.style.display = "none";
+        isAdmin = false;
+      }
+      carregarEventos(); // 🔹 recarrega de acordo com o usuário
+    });
+
+    // 🔹 Menu hambúrguer
+    window.toggleMenu = function() {
+      document.getElementById("dropdown").classList.toggle("active");
+    }
+  </script>
+</head>
+<body>
+  <header>
+    <h1>Eventos da Igreja</h1>
+    <span class="menu-btn" onclick="toggleMenu()">☰</span>
+  </header>
+
+  <!-- Menu -->
+  <nav id="dropdown" class="dropdown">
+    <a href="../index.html">🏠 Home</a>
+    <a href="agenda.html">📅 Agenda do Pastor</a>
+  </nav>
+
+  <!-- Lista pública -->
+  <div class="agenda">
+    <section>
+      <h2>Próximos eventos</h2>
+      <ul id="lista-eventos"></ul>
+    </section>
+
+    <!-- Painel admin -->
+    <section id="painel-admin" style="display:none;">
+      <h2>Admin - Novo Evento</h2>
+      <form id="form-evento">
+        <input type="text" id="evento-titulo" placeholder="Título do evento" required>
+        <input type="datetime-local" id="evento-data" required>
+        <textarea id="evento-descricao" placeholder="Descrição" required></textarea>
+        <button type="submit">Adicionar evento</button>
+      </form>
+    </section>
+  </div>
+</body>
+</html>
