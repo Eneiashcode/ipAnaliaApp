@@ -347,3 +347,95 @@ footer {
 .evento-card p {
   margin: 5px 0;
 }
+
+/* ====== ORAÇÃO (isolado) ====== */
+body.oracao-page {
+  background: #1e2a32; /* fundo escuro só nesta página */
+}
+
+body.oracao-page .oracao-container {
+  width: 90%;
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 20px;
+  background: #1e2a32; /* fundo escuro do card */
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  color: #fff;
+  box-sizing: border-box;
+}
+
+body.oracao-page .oracao-container h1 {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #ffffff;
+  font-size: 1.4rem;
+  font-weight: bold;
+}
+
+body.oracao-page .oracao-container input,
+body.oracao-page .oracao-container textarea {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1rem;
+  background: #fff;
+  color: #333;
+  box-sizing: border-box;
+}
+
+body.oracao-page .oracao-container textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+body.oracao-page .oracao-container .tipo {
+  display: flex;
+  justify-content: space-around;
+  margin: 15px 0;
+}
+
+body.oracao-page .oracao-container .tipo label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1rem;
+  color: #fff;
+}
+
+body.oracao-page .oracao-container .char-count {
+  font-size: 0.85rem;
+  color: #ddd;
+  text-align: right;
+  margin-bottom: 15px;
+}
+
+body.oracao-page .oracao-container button {
+  width: 100%;
+  padding: 12px;
+  background: #007b5f; /* verde institucional */
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+body.oracao-page .oracao-container button:hover {
+  background: #005f47;
+}
+
+body.oracao-page .oracao-container .mensagem-sucesso {
+  margin-top: 15px;
+  padding: 10px;
+  background: #d4edda;
+  color: #155724;
+  border-radius: 6px;
+  display: none;
+  text-align: center;
+  font-weight: 500;
+}

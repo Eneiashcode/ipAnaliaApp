@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pedidos Recebidos</title>
+  <link rel="stylesheet" href="../css/style.css">
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, query, where, orderBy, onSnapshot }
+      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged }
+      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    // 🔹 Configuração Firebase (substituir pelos seus dados)
+      const firebaseConfig = {
+      apiKey: "AIzaSyBNajrHWEoY3psFDhqPPwppwI5CUOvFbLI",
+      authDomain: "ipanaliaapp.firebaseapp.com",
+      projectId: "ipanaliaapp",
+      storageBucket: "ipanaliaapp.firebasestorage.app",
+      messagingSenderId: "612921969696",
+      appId: "1:612921969696:web:93d2e165fced6d1b728045"
+    };
+    // 🔹 Inicializa Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const listaPedidos = document.getElementById("listaPedidos");
+    const filtro = document.getElementById("filtroData");
+
+    let usuario = null;
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        usuario = user;
+        carregarPedidos("7d"); // padrão = últimos 7 dias
+      }
+    });
+
+    function carregarPedidos(periodo = "7d") {
+      const oracoesRef = collection(db, "oracoes");
+
+      let dataInicio;
+      const hoje = new Date();
+
+      if (periodo === "7d") {
+        dataInicio = new Date();
+        dataInicio.setDate(hoje.getDate() - 7);
+      } else if (periodo === "30d") {
+        dataInicio = new Date();
+        dataInicio.setDate(hoje.getDate() - 30);
+      }
+
+      let q;
+      if (periodo === "todos") {
+        q = query(oracoesRef, orderBy("criadoEm", "desc"));
+      } else {
+        q = query(
+          oracoesRef,
+          where("criadoEm", ">=", dataInicio),
+          orderBy("criadoEm", "desc")
+        );
+      }
+
+      onSnapshot(q, (snapshot) => {
+        listaPedidos.innerHTML = "";
+
+        if (snapshot.empty) {
+          listaPedidos.innerHTML = "<li>Nenhum pedido encontrado neste período.</li>";
+          return;
+        }
+
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          const li = document.createElement("li");
+          const dataFormatada = data.criadoEm?.toDate
+            ? data.criadoEm.toDate().toLocaleDateString("pt-BR")
+            : "";
+          li.textContent = `[${dataFormatada}] ${data.tipo === "pedido" ? "Pedido" : "Agradecimento"} de ${data.nome}: ${data.mensagem}`;
+          listaPedidos.appendChild(li);
+        });
+      });
+    }
+
+    // 🔹 Troca filtro
+    filtro.addEventListener("change", (e) => {
+      carregarPedidos(e.target.value);
+    });
+  </script>
+</head>
+<body class="oracao-page">
+  <header>
+    <img src="../assets/logo.png" alt="Logo IP Anália" />
+    <div class="menu-btn" onclick="toggleMenu()">☰</div>
+    <nav id="dropdown" class="dropdown">
+      <a href="../index.html">🏠 Home</a>
+      <a href="agenda.html">📅 Agenda do Pastor</a>
+      <a href="eventos.html">🎉 Eventos</a>
+      <a href="contribua.html">❤️ Contribua</a>
+      <a href="feed.html">📰 Feed</a>
+      <a href="oracao.html">✍️ Fazer Pedido</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="oracao-container">
+      <h1>🙏 Pedidos Recebidos</h1>
+
+      <div style="margin-bottom: 15px; text-align: right;">
+        <label for="filtroData">Filtrar por:</label>
+        <select id="filtroData">
+          <option value="7d" selected>Últimos 7 dias</option>
+          <option value="30d">Últimos 30 dias</option>
+          <option value="todos">Todos</option>
+        </select>
+      </div>
+
+      <ul id="listaPedidos"></ul>
+    </div>
+  </main>
+
+  <script src="../js/main.js" defer></script>
+</body>
+</html>

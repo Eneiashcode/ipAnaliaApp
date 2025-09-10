@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feed da Comunidade</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #003366;
+      color: white;
+      padding: 12px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+    }
+
+    .menu-btn {
+      font-size: 1.6rem;
+      cursor: pointer;
+      color: white;
+    }
+
+    .dropdown {
+      display: none;
+      position: absolute;
+      top: 50px;
+      right: 15px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      z-index: 999;
+    }
+
+    .dropdown.active {
+      display: block;
+    }
+
+    .dropdown ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .dropdown li {
+      padding: 10px 20px;
+    }
+
+    .dropdown li a {
+      color: #003366;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .post-box {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      background: white;
+      margin: 12px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .post-box textarea {
+      flex: 1;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 8px;
+      resize: none;
+    }
+
+    .post-box button {
+      background: #003366;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .feed {
+      padding: 12px;
+    }
+
+    .card {
+      background: white;
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .card .author {
+      font-weight: bold;
+      color: #003366;
+    }
+
+    .card .date {
+      font-size: 0.8rem;
+      color: gray;
+      margin-bottom: 6px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .like-btn {
+      cursor: pointer;
+      font-size: 1.4rem;
+      color: gray;
+    }
+
+    .like-btn.liked {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    Feed da Comunidade
+    <span class="menu-btn" onclick="toggleMenu()">☰</span>
+  </header>
+
+  <!-- Dropdown do Menu -->
+  <nav id="dropdown" class="dropdown">
+    <ul>
+      <!-- ✅ Volta para a Home (index.html) -->
+      <li><a href="../index.html">🏠 Home</a></li>
+    </ul>
+  </nav>
+
+  <!-- Caixa de Postagem -->
+  <div class="post-box">
+    <textarea id="postText" placeholder="Compartilhe uma mensagem ou versículo..."></textarea>
+    <button id="publishBtn">Publicar</button>
+  </div>
+
+  <!-- Lista de Posts -->
+  <div class="feed" id="feed"></div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, onSnapshot,
+      serverTimestamp, doc, updateDoc, arrayUnion, arrayRemove, getDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    // 🔹 Config do Firebase
+      const firebaseConfig = {
+      apiKey: "AIzaSyBNajrHWEoY3psFDhqPPwppwI5CUOvFbLI",
+      authDomain: "ipanaliaapp.firebaseapp.com",
+      projectId: "ipanaliaapp",
+      storageBucket: "ipanaliaapp.firebasestorage.app",
+      messagingSenderId: "612921969696",
+      appId: "1:612921969696:web:93d2e165fced6d1b728045"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const feedDiv = document.getElementById("feed");
+    const publishBtn = document.getElementById("publishBtn");
+    const postText = document.getElementById("postText");
+
+    let currentUser = null;
+    let currentUserName = null;
+
+    // 🔹 Pega usuário logado e busca nome no Firestore
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUser = user;
+        const userRef = doc(db, "usuarios", user.uid);
+        const snap = await getDoc(userRef);
+        if (snap.exists()) {
+          currentUserName = snap.data().nome;
+        } else {
+          currentUserName = user.displayName || user.email;
+        }
+      }
+    });
+
+    // 🔹 Publicar post
+    publishBtn.addEventListener("click", async () => {
+      if (!postText.value.trim() || !currentUser) return;
+
+      await addDoc(collection(db, "feed"), {
+        author: currentUserName,
+        uid: currentUser.uid,
+        text: postText.value.trim(),
+        createdAt: serverTimestamp(),
+        likes: []
+      });
+
+      postText.value = "";
+    });
+
+    // 🔹 Mostrar posts
+    onSnapshot(collection(db, "feed"), (snapshot) => {
+      feedDiv.innerHTML = "";
+      snapshot.docs
+        .sort((a, b) => b.data().createdAt?.seconds - a.data().createdAt?.seconds)
+        .forEach(docSnap => {
+          const data = docSnap.data();
+          const postEl = document.createElement("div");
+          postEl.className = "card";
+          postEl.innerHTML = `
+            <div class="author">${data.author}</div>
+            <div class="date">${data.createdAt?.toDate().toLocaleString() || ""}</div>
+            <div class="text">${data.text}</div>
+            <div class="actions">
+              <span class="like-btn ${data.likes?.includes(currentUser?.uid) ? "liked" : ""}" data-id="${docSnap.id}">❤️</span>
+              <span>${data.likes?.length || 0}</span>
+            </div>
+          `;
+          feedDiv.appendChild(postEl);
+
+          // Curtir/Descurtir
+          const likeBtn = postEl.querySelector(".like-btn");
+          likeBtn.addEventListener("click", async () => {
+            const ref = doc(db, "feed", docSnap.id);
+            if (data.likes?.includes(currentUser?.uid)) {
+              await updateDoc(ref, { likes: arrayRemove(currentUser.uid) });
+            } else {
+              await updateDoc(ref, { likes: arrayUnion(currentUser.uid) });
+            }
+          });
+        });
+    });
+
+    // 🔹 Toggle Menu
+    window.toggleMenu = function() {
+      document.getElementById("dropdown").classList.toggle("active");
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fazer Pedido de Oração</title>
+  <link rel="stylesheet" href="../css/style.css">
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+  const firebaseConfig = {
+  apiKey: "AIzaSyBNajrHWEoY3psFDhqPPwppwI5CUOvFbLI",
+  authDomain: "ipanaliaapp.firebaseapp.com",
+  projectId: "ipanaliaapp",
+  storageBucket: "ipanaliaapp.firebasestorage.app",
+  messagingSenderId: "612921969696",
+  appId: "1:612921969696:web:93d2e165fced6d1b728045"
+};
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const form = document.getElementById("formOracao");
+    const textarea = document.getElementById("mensagem");
+    const contador = document.getElementById("contador");
+    const msgSucesso = document.getElementById("mensagemSucesso");
+
+    let usuario = null;
+
+    textarea.addEventListener("input", () => {
+      contador.textContent = `${textarea.value.length} / 300`;
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      usuario = user;
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nome = document.getElementById("nome").value.trim();
+      const tipo = document.querySelector("input[name='tipo']:checked").value;
+      const mensagem = textarea.value.trim();
+
+      if (!usuario) {
+        alert("Você precisa estar logado para enviar pedidos.");
+        return;
+      }
+
+      if (nome && mensagem) {
+        await addDoc(collection(db, "oracoes"), {
+          nome,
+          tipo,
+          mensagem,
+          criadoEm: new Date(),
+          lidoPor: []
+        });
+
+        form.reset();
+        contador.textContent = "0 / 300";
+        msgSucesso.style.display = "block";
+        setTimeout(() => msgSucesso.style.display = "none", 3000);
+      }
+    });
+  </script>
+</head>
+<body class="oracao-page">
+  <header>
+    <img src="../assets/logo.png" alt="Logo IP Anália" />
+    <div class="menu-btn" onclick="toggleMenu()">☰</div>
+    <nav id="dropdown" class="dropdown">
+      <a href="../index.html">🏠 Home</a>
+      <a href="agenda.html">📅 Agenda do Pastor</a>
+      <a href="eventos.html">🎉 Eventos</a>
+      <a href="contribua.html">❤️ Contribua</a>
+      <a href="feed.html">📰 Feed</a>
+      <a href="oracao_lista.html">🙏 Ver Pedidos</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="oracao-container">
+      <h1>Fazer Pedido de Oração</h1>
+      <form id="formOracao">
+        <input type="text" id="nome" placeholder="Seu nome" required>
+        <div class="tipo">
+          <label><input type="radio" name="tipo" value="pedido" checked> Pedido</label>
+          <label><input type="radio" name="tipo" value="agradecimento"> Agradecimento</label>
+        </div>
+        <textarea id="mensagem" maxlength="300" placeholder="Escreva aqui seu pedido ou agradecimento..." required></textarea>
+        <div class="char-count" id="contador">0 / 300</div>
+        <button type="submit">Enviar</button>
+      </form>
+      <div class="mensagem-sucesso" id="mensagemSucesso">🙏 Enviado com sucesso!</div>
+    </div>
+  </main>
+
+  <script src="../js/main.js" defer></script>
+</body>
+</html>

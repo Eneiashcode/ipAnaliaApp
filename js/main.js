@@ -4,11 +4,10 @@ function toggleMenu() {
 }
 window.toggleMenu = toggleMenu;
 
-// Container do carrossel
+// Container do carrossel (só se existir na página)
 const carousel = document.querySelector(".carousel");
 
-// Garante que o Firebase já foi carregado do index.html
-if (window._firebase) {
+if (carousel && window._firebase) {
   const { storage, ref, listAll, getDownloadURL } = window._firebase;
 
   // Referência para a pasta "carrossel" no Storage
@@ -50,5 +49,5 @@ if (window._firebase) {
       console.error("Erro ao listar imagens do carrossel:", error);
     });
 } else {
-  console.error("❌ Firebase não inicializado! Verifique o index.html");
+  console.warn("⚠️ Carrossel não inicializado (elemento não existe ou Firebase não carregado).");
 }
